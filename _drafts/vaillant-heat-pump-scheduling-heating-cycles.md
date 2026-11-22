@@ -373,6 +373,41 @@ variables:
 * During evening expect temperature to fall with negligible solar gain
 * Same routine to choose between shoulder mode and heating
 
+# Initial results
+
+* One overnight full heating run since latest changes, day and evening have all been shoulder mode
+* Forecast for overnight run was
+
+```yaml
+heating_forecast:
+  heat_kwh: 17.032
+  hours: 8
+  elec_kwh: 4.066
+  heat_loss_wk: 166
+  output_kw: 2.616
+  tempdelta: 126.7
+  temperatures:
+    - 1.5
+    - 1.7
+    - 1.6
+    - 1.4
+    - 1.3
+    - 1
+    - 0.1
+    - 0.7
+```
+
+* Running at minimum would have required 22:30 start
+* Delivering same heat required in 5.5 hours starting at 23:30
+* Calculated heat curve bumped up to 0.75
+* Actual heat delivered was 17.1kWh achieving an indoor temperature of 17.1°C when the hot water cycle started
+* Happy with that, especially as there were 4 defrosts overnight
+* Still in active mode so will adjust if my forecast is a little off
+* Ramp up at start can be very aggressive
+* Turned on noise reduction mode from 23:30 to 24:00 to mitigate
+* Risky to leave it on for entire run as risks of not delivering enough heat in really cold weather and not having enough power to fully defrost if conditions are really bad
+
+
 # Alternative Heat Cycle Implementation
 
 * Instead of having explicit threshold helper to trigger on, create a template sensor `FlowTempErr = FlowTemp - MinFlowTemp`

@@ -6,10 +6,14 @@ tags: home-assistant heat-pump
 
 wise words
 
-* EEBUS is an standard that allows heat pumps and other devices to exchange energy data and coordinate with home energy management systems
+* Rely heavily on myVaillant API integration to manage heat pump from Home Assistant. Sensor readings are infrequently updated (every 5 minutes in worst case), needs internet connectivity to Vaillant's cloud servers, doesn't give full access to all heat pump data.
+* EEBUS is an standard that allows heat pumps and other devices to exchange energy data and coordinate with home energy management system
 * Vaillant heat pumps with the Vaillant internet gateway support the EEBUS protocol
+* Diagram showing heat pump, controller, gateway, home assistant and vaillant cloud with communication protocols between
+* Most unrestricted access by tapping into ebus. Can wire in an ebus adapter that forwards ebus traffic to Home Assistant
+* Needs extra hardware and will in theory void your Vaillant warranty once connected
+* EEBus could be an interesting half way house if it provides same access as myVaillant over local network with lower latency and more frequent update
 * There are multiple integrations for Home Assistant which allow it to operate as an EEBUS home energy management system
-* Best of all everything happens on your local network, no cloud servers required. No additional hardware needed.
 * Decided to use the [eebus-ha-bridge](https://github.com/volschin/eebus-ha-bridge) integration
 * Specifically designed to work with heat pumps, and Vaillant in particular
 * Exposes sensibly named and typed entities in Home Assistant
@@ -59,7 +63,24 @@ wise words
 
 * Architecture is push based, no polling
 * State changes (Idle, Heat, DHW) seem to be pushed immediately
-* Continuous values like power and temperature are pushed once a minute
-* Power rounded to nearest watt, temperature rounded to nearest 0.5C, rather than the 0.1C in myVaillant
-* Not as good as I was hoping. Spoiled by OEM and it's 10 second latency, temperatures to 0.01C.
-* Can't replace all of what I use myVaillant for
+* Continuous values like power and temperature are pushed at most once a minute
+* Power rounded to nearest watt, room temperature and outdoor temperature rounded to nearest 0.5C, rather than the 0.1C in myVaillant
+* Hot water temperature rounded to nearest 1C rather than 0.5C in myVaillant
+* There also seems to be some batching of temperature updates. Not seeing every transition during DHW run. Typically every 5 minutes or so.
+* Seems like Vaillant have gone out of their way to make it slightly worse than myVaillant in every way
+* Most I might use it for is as a fallback for some data if myVaillant is temporarily unavailable
+* Looks like ebus is the only way to go for proper local control
+
+# Power Limiting
+
+* Limit power consumption to below specified number of watts
+* Heat pump will reduce compressor modulation until below limit
+* If still too high at minimum modulation will turn off
+* At minimum modulation heat pump draws 450-650W
+* At first glance setting limit at 650W will force close to minimum modulation
+* Lots of complicating factors
+* Initial compressor ramp is hardwired, compressor may be block on startup if power limit hit in first two minutes
+* DHW runs need full power
+* Defrosts need more power
+* My only way of changing power limit is via Home Assistant. Worried about getting stuck if Home Assistant device breaks at bad time
+* Does have a failsafe feature. Can be configured to ignore power limit if heartbeat with bridge addon is interrupted 
