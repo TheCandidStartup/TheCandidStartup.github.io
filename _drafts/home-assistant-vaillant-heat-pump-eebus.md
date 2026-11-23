@@ -61,14 +61,17 @@ wise words
 
 # Latency
 
-* Architecture is push based, no polling
-* State changes (Idle, Heat, DHW) seem to be pushed immediately
+* Architecture is push based, falling back to 5 minute polling if stream broken
+* State changes (Heating on/off/auto) seem to be pushed immediately
 * Continuous values like power and temperature are pushed at most once a minute
 * Power rounded to nearest watt, room temperature and outdoor temperature rounded to nearest 0.5C, rather than the 0.1C in myVaillant
 * Hot water temperature rounded to nearest 1C rather than 0.5C in myVaillant
-* There also seems to be some batching of temperature updates. Not seeing every transition during DHW run. Typically every 5 minutes or so.
+* There also seems to be some additional throttling of temperature updates. Not seeing every transition during DHW run. Typically every 4-6 minutes or so.
 * Seems like Vaillant have gone out of their way to make it slightly worse than myVaillant in every way
-* Most I might use it for is as a fallback for some data if myVaillant is temporarily unavailable
+* Most I might use sensors for is as a fallback for dashboard display if myVaillant is temporarily unavailable
+* Does give me local access for hot water boost and turning heating on and off
+* Gives completely local implementation of shower dashboard
+* Not sure it makes sense to use local heating on/off when heat curve and min flow temp settings need to be made using myVaillant. If there's a myVaillant outage, don't want heating turned on with wrong settings.
 * Looks like ebus is the only way to go for proper local control
 
 # Power Limiting
