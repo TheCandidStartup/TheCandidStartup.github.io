@@ -312,7 +312,7 @@ variables:
 * HC error is value to add to calculated flow temp to get actual
 * Ordered by heat curve, then HLC for samples with same heat curve
 
-| Outside | Flow Temp | DeltaT | Output | Heat Loss Coefficient | Heat Curve | HC Error
+| Outside | Flow Temp | DeltaT | Output | Heat Loss Coefficient | Heat Curve | HC Error | Comments
 | 1.6 | 30.9 | 1.90 | 2550 | 166 | 0.55 | 0.4
 | 1.9 | 32.5 | 2.02 | 2800 | 185 | 0.65 | 0.36
 | 0.5 | 34.03 | 2.29 | 3190 | 193 | 0.7 | -0.16
@@ -323,6 +323,10 @@ variables:
 | 5.8 | 31.9 | 1.89 | 2630 | 235 | 0.85 | 0.11
 | 2.7 | 35.42 | 2.45 | 3400 | 238 | 0.9 | -0.29
 | 1.7 | 38.13 | 2.84 | 3960 | 259 | 1.0 | -0.28
+| 3.6 | 31.3 | 2.0 | 2700 | 208 | 0.7 | 0.02 | 26-11 grey, no wind, damp, 75% humidity
+| 4.3 | 32.11 | 2.0 | 2800 | 224 | 0.8 | 0.05 | 25-11 grey, 20km/h wind, damp, 75% humidity
+| 3.3 | 32.09 | 2.0 | 2775 | 209 | 0.75 | 0.15 | 24-11 cloudy, 16km/h wind, damp, 89% humidity
+| 1.7 | 31.96 | 2.0 | 2775 | 183 | 0.65 | -0.16 | 23-11 cloudy, 13km/h, 81% humidity
 
 * Reality is messy so some outliers (e.g heat curve 0.75 with smaller HLC than the heat curve 0.7 samples)
 * Heating Curve logic apparently implemented using lookup tables. Wouldn't be surprised if inputs and outputs rounded to nearest 0.5°C. Another source of errors.
