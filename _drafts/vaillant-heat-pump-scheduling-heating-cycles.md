@@ -408,9 +408,9 @@ heating_forecast:
 * Happy with that, especially as there were 4 defrosts overnight
 * Still in active mode so will adjust if my forecast is a little off
 * Ramp up at start can be very aggressive
-* Turned on noise reduction mode from 23:30 to 24:00 to mitigate
+* Turned on noise reduction mode from 23:30 to 00:30 to mitigate
 * Risky to leave it on for entire run as risks of not delivering enough heat in really cold weather and not having enough power to fully defrost if conditions are really bad
-
+* Also try to limit aggressive ramp up by stepping target temperature by 0.5°C every hour so or. 
 
 # Alternative Heat Cycle Implementation
 
@@ -421,3 +421,44 @@ heating_forecast:
 * `FlowTempErr < -1.0` to handle dips and flow temp dropping as modulation drive down
 * Could create an integral sensor over `FlowTempErr` and have my own energy integral. Adjust flow temp if integral about to overflow.
 * Need some shenanigans to reset integral whenever heating starts
+
+# Thermal Mass Effects
+
+* House acts as heat battery, smoothing out temperature when heat pump cycles
+* After a few days of sustained cold weather (continuously under 5°C) noticed that scheduled heating not enough to keep house warm
+* Heat loss suddenly much higher than previously measured. Light wind heat loss up to 240W compared with previous 166W.
+* Typically takes 3-5 days for thermal mass of house to fully cool down
+* Seeing increase in heat loss over a similar number of days
+* Lots of possible reasons why insulation could perform worse
+* We have cavity walls filled with loose polystyrene beads
+* Once outer brick leaf gets properly cold the steep temperature gradient drives air currents through and around beads carrying heat away more quickly
+* Beads can settle, leaving gaps at the top of the wall. Once upper walls cool down, cold air drops down the inner face of the wall (thermal bypass)
+* Adjusted my heat loss prediction to take thermal mass effects into account
+* Use a "Cold Mass Effect" counter with a range from 0 to 100
+* Increment the counter every hour that temperature is below 5°C, decrement the counter every hour that temperature is above 7°C. Expect I'll adjust thresholds over time as I get more data on how house behaves.
+* Counter will go from 0 to 100 after four properly cold days. In contrast will sit between 0 and 10 if cold overnight but mild during the day.
+* Increase expected fabric heat loss by `counter/200`, i.e. up to 50%. Also something I expect to adjust.
+
+# Automated Spot Heat Loss Measurements
+
+* Manual samples are time consuming to collect and a little subjective
+* Can I automate?
+* Looking for period where indoor temperature stays stable, showing that heat generated matches heat loss
+* For manual sample I needed indoor temperature, outdoor temperature and heat generated to be stable over an hour so that I could take representative sample.
+* For automation only need indoor temperature stable if I can measure average outdoor temperature and heat generated over hour.
+* Make use of HA statistics recorder
+* Use Get Recorder Statistics action to retrieve stats over a time period. 
+* Stats are combined and grouped over 5 minute, hour, day, week, month or year periods.
+* Same backend code that powers statistics graph card
+* Values are returned for each period between start and end. Start and end need to be aligned with the grouping periods or you'll have incorrect data.
+* Annoyingly isn't an action for the backend code used by the statistic card. That code combines everything into a single value over the requested time period, using appropriate size grouping periods and summing up internally.
+* To keep things simple I started with an automation that runs every hour, looking at the previous hours stats. Updates heat loss helper if the data is stable enough.
+* Later refactored as a trigger based template sensor so that measured heat loss values would be saved in long term stats. Surprised that you can write template sensor that uses arbitrary triggers and runs actions. You can, but can't use UI editor. 
+
+# Average Heat Loss
+
+* Integral sensor to sum up temp delta over time
+* Can use stats card to show heat generated over time period and another for corresponding temp delta
+* Over long enough time (days/weeks) keeping house at stable temperature
+* Divide one by the other to get heat loss
+* Rabbit whole of trying to display calculated value rather than relying on calculator
