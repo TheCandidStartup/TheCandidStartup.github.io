@@ -4,29 +4,32 @@ title: >
 tags: heat-pump home-assistant
 ---
 
-wise words
+[Last time]({% link _posts/2026-11-16-vaillant-heat-pump-shoulder-season.md %}), I figured out how to trick the heat pump into running my perfect minimum energy heating cycle. Now I need to figure out *when* would be best to run those cycles. Currently, I schedule entirely on room influence. When the current temperature is too low, start a heating cycle. When the the current temperature is too high and the cycle has been running for at least 40 minutes, end it. 
+
+We can do better.
 
 # Long Cycles
 
-* Problem is that COP gets worse the longer you let it run. Starts at 5.5+ and then degrades to 4.5
-* Flow temperature keeps going up (flattens out at around 34C)
-* DeltaT stays pretty much the same, around 2C. Maybe a little wider at higher flow temp but not significant
-* As flow temp goes up, the heat pump draws more power to support the higher temperature, even though compressor is at the same minimum 25% rate throughout.
+I've already established that a heating cycle needs to last at least 40 minutes to amortize the startup costs. Should there be a maximum length too?
 
-* Can actually get better efficiency by letting heat pump cycle, so it spends more time at the most efficient flow temperatures
-* Put a cap on increase in minimum flow temperature. Doesn't stop temperature going up, but does mean energy integral gets consumed, triggering end of cycle.
-* Keep heating active so pump keeps working. Wait for flow temp to fall back to 23C, ready to start again.
-* Explicitly resetting energy integral can only be done by turning off heating, waiting a few minutes for everything to settle down and then restarting.
-* Tried increasing flow temp to 35C so that energy integral would quickly fall back to starting point. Instead, this immediately starts a new heating cycle *without* resetting energy integral. Starts with current value so you get a really short cycle.
-* In the end left minimum flow temp at level it reached (typically limit of 30C) and let energy integral fall back naturally. Usually gets back to start around the time that flow temp gets back to 23C.
+{% include candid-image.html src="/assets/images/heat-pump/long-cycle-declining-cop.png" alt="Declining COP over a long cycle" %}
 
-# Reflection
+The heat pump is more efficient at low flow temperatures. I go to a great deal of effort to stop the heat pump from ramping up the flow temperature too quickly. However, it will keep climbing over time until it reaches the minimum temperature it can sustain running at the lowest possible compressor modulation. 
 
+I get a COP well over 5 early on in each heating cycle, falling below 5 after an hour or so. The COP continues falling gently as the heat pump uses more electrical power to sustain the higher flow temperatures. COP stabilizes around 4.5 once flow temperature stops rising. 
 
-* Instant COP declines as flow temperature continues to rise, with reduction in overall COP after another 20-40 minutes
-* Tried forcing cycling after 80 minutes run time with same approach of letting energy integral naturally run down and restart.
-* You're ending cycle before you've delivered enough heat, so you don't want to wait too long before starting the next. 
-* Even with 20-30 minutes off time, flow temperature doesn't drop enough. Falls back about the same amount as the initial ramp up at start of cycle. You go through all the shutdown and startup costs to end up in steady state no more efficient than when you stopped.
+I experimented with ending heating cycles when flow temperatures get too high. I cap the target flow temperature at 30°C and let the Vaillant energy integral end the cycle and then restart once the flow temperature has fallen back (typically around 23°C).
+
+The problem is that you're ending the cycle before you've delivered enough heat, so you don't want to wait too long before restarting. Even with 20-30 minutes off time, the flow temperature doesn't drop far enough. It falls back about the same amount as the initial ramp up at the start of the cycle. 
+
+You go through all the shutdown and startup costs to end up in a steady state no more efficient than when you stopped. In the end I decided it was best to let each cycle last as long as it needed to deliver the required heat. 
+
+# Night Time
+
+We prefer a cool house at night when sleeping. We have a setback at 21:00 so that the house is cooling down when we go to bed an hour or so later.  This fits in well with our cheap overnight electricity tariff which starts at 23:30.
+
+The heat pump will cycle on and off as required to maintain the lower temperature and then ramp up once the setback ends. In the middle of all that we have a scheduled overnight DHW run. Ideally, the DHW run would start at the end of a heating cycle. Starting a hot water cycle with the heat pump already running with a flow temperature over 30°C is much more efficient than starting from scratch and ramping up. 
+
 * Does work really well when you don't need that much heat and minimum 40 minute cycle delivers enough heat for an hour or more of down time. 
 * Question now is how to best schedule heating cycles through day
 * Is current approach of DHW + temperature threshold good enough?
@@ -462,3 +465,15 @@ heating_forecast:
 * Over long enough time (days/weeks) keeping house at stable temperature
 * Divide one by the other to get heat loss
 * Rabbit whole of trying to display calculated value rather than relying on calculator
+* Used [config-template-card](https://github.com/iantrich/config-template-card)
+* Allows you to template the options of child cards using JavaScript
+* Provide list of dependent entities. Any changes evaluate the templates and recreate the child card.
+* Supports `energy-date-selection` card as a special case. Can access start/end date and add a dependency on the current date selection.
+* New heat loss explorer dashboard
+* Specify date range you're interested in
+* Can optionally specify start time and end time if you don't want to look at whole days
+* Backend for statistics card is accessible via a web socket call to backend, easy to grab changes in heat generated and temp delta over time period
+* Also throw in occupancy and solar gain
+* Use a markdown card to present the retrieved data and calculated average heat loss, compared with average predicted heat loss over the same period
+* Also show statistics graph of key temperatures and open energy monitoring graph over same time period
+* Annoyingly statistics graph doesn't let you provide explicit start and end time, just an option to connect to `energy-date-selection`. Can't narrow graph to match start and end times.
