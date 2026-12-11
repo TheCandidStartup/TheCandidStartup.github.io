@@ -30,19 +30,21 @@ We prefer a cool house at night when sleeping. We have a setback at 21:00 so tha
 
 The heat pump will cycle on and off as required to maintain the lower temperature and then ramp up once the setback ends. In the middle of all that we have a scheduled overnight DHW run. Ideally, the DHW run would start at the end of a heating cycle. Starting a hot water cycle with the heat pump already running with a flow temperature over 30°C is much more efficient than starting from scratch and ramping up. 
 
-* Does work really well when you don't need that much heat and minimum 40 minute cycle delivers enough heat for an hour or more of down time. 
-* Question now is how to best schedule heating cycles through day
-* Is current approach of DHW + temperature threshold good enough?
+Rather than leaving it to chance, let's schedule the heating. There's no point having the heating cycling on and off while we're asleep. Turn the heating off at 21:00. Schedule one long heating cycle that will replace the heat lost and segue into the DHW run with the heating flow temperature at its high point. At the end of the DHW run, we segue back to heating, dumping all the excess heat from the DHW circuit into the heating circuit.
 
-* Best efficiency at night by scheduling heating cycle that transitions into DHW and back to heating
-* Starting DHW with 30C+ flow temp avoids wasteful ramp up, shortens time needed for DHW
-* Starting follow on heating cycle with flow temp at 65C and high compressor modulation avoids the startup dip
-* Can work out heat lost during setback period and then start pre-DHW cycle to replace it all.
+All I have to do is predict how much heat will be needed and start the cycle at the right time to deliver that heat while running the heat pump at the minimum compressor level. 
 
-# Predicting Overnight Energy Requirement
+# Predicting Overnight Heating Demand
 
-* Use weather forecast at 21:30 to predict heat loss from 21:00 through until 5:00
-* Diff from outside temp to 14C each hour, sum up, multiply by 300W
+In principle, it's simple enough. 
+
+```
+Heat = Sum((InsideT - OutsideT) * HeatLoss)
+```
+
+I can use a weather forecast to get expected outside temperature for each hour between 21:00 and 5:00 (just after the DHW run starts). According to my Heat Geek design document, my house's heat loss is 300W/°C. I know what temperature I want it to be inside. All I have to do is calculate `(DesiredT  - OutdoorT) * HeatLoss` for each hour and add it all up to get the heat I'd need to maintain the house at the desired temperature.
+
+My 7kW Vaillant Arotherm plus heat pump typically outputs 3000W of heat when running at minimum compressor modulation. I divide the forecast heat demand by 3000W to get the number of hours I'll need the heat pump to run for, which in turn gives me the time when the heating cycle needs to start.
 
 # Home Assistant Implementation
 
