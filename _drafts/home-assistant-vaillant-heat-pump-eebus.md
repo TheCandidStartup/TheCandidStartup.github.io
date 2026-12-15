@@ -63,6 +63,8 @@ wise words
 
 * Architecture is push based, falling back to 5 minute polling if stream broken
 * State changes (Heating on/off/auto) seem to be pushed immediately
+  * Turn on heating using myVaillant, typically 10-30s latency before EEBUS entity updates
+  * Change to min flow temperature in myVaillant takes 5-10s before target flow temperature in Vaillant live monitor updates
 * Continuous values like power and temperature are pushed at most once a minute
 * Power rounded to nearest watt, room temperature and outdoor temperature rounded to nearest 0.5C, rather than the 0.1C in myVaillant
 * Hot water temperature rounded to nearest 1C rather than 0.5C in myVaillant
