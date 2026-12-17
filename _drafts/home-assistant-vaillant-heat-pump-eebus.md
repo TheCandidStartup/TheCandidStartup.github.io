@@ -89,3 +89,28 @@ wise words
 * Defrosts need more power
 * My only way of changing power limit is via Home Assistant. Worried about getting stuck if Home Assistant device breaks at bad time
 * Does have a failsafe feature. Can be configured to ignore power limit if heartbeat with bridge addon is interrupted 
+
+# myVaillant API Issues
+
+* Occasional outages where API is completely unavailable
+* Longer lasting periods, often after an outage, where data queried from API is out of date
+* During these periods changes made in app or Home Assistant are applied immediately then old data returned when you query
+* Home Assistant updates values of entities by polling every couple of minutes and a few seconds after any change
+* Looking at activity can see change made and then apparently reverted back a few seconds later. Change has been applied, current value of entity is wrong.
+* Behavior is consistent with updates from Vaillant gateway to cloud being queued at server when under heavy load and then applied in order
+* See changes applied, just delayed.
+* I've seen delays of a few minutes to over an hour
+
+# Resilience
+
+* During outage manage as best as we can. Can use EEBus to turn off heating if getting way too hot, or turn on if way too cold. Nothing beyond that without access to heating curve and min setpoint
+* When outage over get state back to where it should be and handle any missed transitions (turn heating on or off as required)
+* Don't rely on current entity values in automation logic if you can avoid it.
+* Switch to EEBus for cases where no significant decline in experience - e.g. hot water management
+* Use EEBus as fallback when myVaillant unavailable or falling behind
+* For temperatures create composite template that uses EEBus if myVaillant unavailable or more than 0.5C different.
+* Add special case sensor for current temperature below, on or above target. Replace hardcoded 17s everywhere in code.
+* Use EEBus climate entity to turn heating on/off and check status
+* Add helpers that record last heating curve and min setpoint value successfully set and use those for display
+* Need to take care when setting value where current value is out of date and same as value trying to set. Home Assistant will ignore what it sees as redundant set. Can use python script to set state in HA to last value set before setting new value. 
+* Wrap whole thing in a script rather than repeating everywhere
